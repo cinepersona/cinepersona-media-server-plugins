@@ -15,6 +15,7 @@
             .cinepersonaHeroCopy { margin: 6px 0 0; color: rgba(231,241,255,.78); line-height: 1.45; }
             .cinepersonaSectionTitle { margin: 0 0 8px; }
             .cinepersonaSectionCopy { margin: 0 0 22px; }
+            .cinepersonaConfigurationPage .fieldDescription a { color: #43afff; }
             .cinepersonaHint { color: #2380b7; }
             .cinepersonaSaveStatus { min-height: 1.5em; margin-top: 12px; line-height: 1.45; }
             .cinepersonaSaveStatus[data-state="saving"] { color: rgba(231,241,255,.7); }
@@ -45,7 +46,7 @@
                 <div class="inputContainer">
                     <label class="inputLabel" for="txtApiKey">CinePersona API Key</label>
                     <input is="emby-input" type="password" id="txtApiKey" name="txtApiKey" autocomplete="new-password" placeholder="cpk_…" />
-                    <div class="fieldDescription"><a href="https://cinepersona.com/settings" target="_blank" rel="noopener noreferrer" data-zh="获取 API Key ↗">Get an API key ↗</a></div>
+                    <div class="fieldDescription"><a href="https://cinepersona.com/settings/api-keys#developer-api" target="_blank" rel="noopener noreferrer" data-zh="获取 API Key ↗">Get an API key ↗</a></div>
                 </div>
 
                 <label class="checkboxContainer">
@@ -160,10 +161,17 @@
                     }
                     return profiles;
                 }
+                function keepSyncState(saved, profile) {
+                    // Same user and key: keep the sync progress stored by the server, or it starts over.
+                    var old = (saved || []).filter(function (item) { return item && sameUser(item.UserId, profile.UserId) && item.ApiKey === profile.ApiKey; })[0];
+                    var merged = old ? Object.assign({}, old, profile) : profile;
+                    if (merged.Enabled === undefined) { merged.Enabled = true; }
+                    return merged;
+                }
                 function load() {
                     Promise.all([ApiClient.getPluginConfiguration(pluginUniqueId), getUsers()]).then(function (values) {
                         var config = values[0] || {}; mediaUsers = values[1] || [];
-                        var profiles = normalizedProfiles(config); var mainUserId = currentUserId() || config.SyncUserId || ""; var mainProfile = findProfile(profiles, mainUserId); var existingKey = mainProfile && (mainProfile.ApiKey || mainProfile.apiKey) ? (mainProfile.ApiKey || mainProfile.apiKey) : (config.ApiKey || "");
+                        var profiles = normalizedProfiles(config); var mainUserId = currentUserId() || config.SyncUserId || ""; var mainProfile = findProfile(profiles, mainUserId); var existingKey = mainProfile ? (mainProfile.ApiKey || mainProfile.apiKey || "") : (!config.SyncUserId || sameUser(config.SyncUserId, mainUserId) ? (config.ApiKey || "") : "");
                         mainApiKeyInput.value = ""; mainApiKeyInput.placeholder = existingKey ? tr("已配置，留空保持不变", "Already set; leave empty to keep it") : "cpk_…"; mainApiKeyInput.setAttribute("data-existing-key", existingKey); reverseSyncInput.checked = config.ReverseSyncEnabled !== false; mediaLibrarySyncInput.checked = config.MediaLibrarySyncEnabled !== false;
                         renderProfiles(profiles.filter(function (profile) { return !mainUserId || !sameUser(profile.UserId || profile.userId, mainUserId); }));
                     }).catch(function (error) { console.error("CinePersona settings could not be loaded", error); setStatus(tr("读取配置失败，请刷新后重试。", "Could not load the settings. Refresh the page and try again."), "error"); });
@@ -176,14 +184,16 @@
                         if (!mainKey) { throw new Error(tr("请填写主账号 API Key。", "Enter the API key of the main account.")); }
                         if (!mainUserId) { throw new Error(tr("无法识别当前管理员账号，请刷新页面后重试。", "Could not identify the current administrator. Refresh the page and try again.")); }
                         var profiles = collectProfiles().filter(function (profile) { return !sameUser(profile.UserId, mainUserId); });
-                        profiles.push({ UserId: mainUserId, ApiKey: mainKey, Enabled: true });
+                        profiles.push({ UserId: mainUserId, ApiKey: mainKey });
                         ApiClient.getPluginConfiguration(pluginUniqueId).then(function (config) {
-                            config.ApiKey = mainKey; config.SyncUserId = mainUserId; config.ReverseSyncEnabled = reverseSyncInput.checked; config.MediaLibrarySyncEnabled = mediaLibrarySyncInput.checked; config.UserProfiles = profiles;
+                            config.ApiKey = mainKey; config.SyncUserId = mainUserId; config.ReverseSyncEnabled = reverseSyncInput.checked; config.MediaLibrarySyncEnabled = mediaLibrarySyncInput.checked; config.UserProfiles = profiles.map(function (profile) { return keepSyncState(config.UserProfiles, profile); });
                             return ApiClient.updatePluginConfiguration(pluginUniqueId, config);
                         }).then(function (result) { setStatus(tr("已保存，插件会使用新配置。", "Saved. The plugin now uses the new settings."), "success"); Dashboard.processPluginConfigurationUpdateResult(result); }).catch(function (error) { console.error("CinePersona settings could not be saved", error); setStatus(error.message || tr("保存失败，请稍后重试。", "Could not save. Please try again later."), "error"); }).then(function () { saveButton.disabled = false; });
                     } catch (error) { setStatus(error.message || tr("请检查用户配置。", "Check the user settings."), "error"); saveButton.disabled = false; }
                 });
                 addProfileButton.addEventListener("click", function () { addProfileRow({ UserId: "", ApiKey: "", Enabled: true }); });
+                // Jellyfin can show this same page again without running the script.
+                page.addEventListener("viewshow", load);
                 load();
             }());
         </script>

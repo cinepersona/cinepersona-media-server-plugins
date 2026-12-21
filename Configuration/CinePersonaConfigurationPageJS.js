@@ -101,10 +101,21 @@ define([], function () {
             return profiles;
         }
 
+        function sameUser(left, right) {
+            return String(left || "").replace(/-/g, "").toLowerCase() === String(right || "").replace(/-/g, "").toLowerCase();
+        }
+
+        function keepSyncState(saved, profile) {
+            // Same user and key: keep the sync progress stored by the server, or it starts over.
+            var old = (saved || []).filter(function (item) { return item && sameUser(item.UserId, profile.UserId) && item.ApiKey === profile.ApiKey; })[0];
+            var merged = old ? Object.assign({}, old, profile) : profile;
+            if (merged.Enabled === undefined) { merged.Enabled = true; }
+            return merged;
+        }
+
         function findProfile(profiles, userIdValue) {
-            var normalizedId = String(userIdValue || "").toLowerCase();
             return (profiles || []).find(function (profile) {
-                return profile && String(profile.UserId || profile.userId || "").toLowerCase() === normalizedId;
+                return profile && sameUser(profile.UserId || profile.userId, userIdValue);
             });
         }
 
@@ -128,7 +139,7 @@ define([], function () {
                 }
                 var option = createElement("option", "", userName(user));
                 option.value = id;
-                if (id.toLowerCase() === String(selectedId || "").toLowerCase()) {
+                if (sameUser(id, selectedId)) {
                     option.selected = true;
                     found = true;
                 }
@@ -246,7 +257,7 @@ define([], function () {
                 var profiles = normalizedProfiles(config);
                 var mainUserId = currentUserId() || config.SyncUserId || "";
                 var mainProfile = findProfile(profiles, mainUserId);
-                var existingKey = mainProfile && (mainProfile.ApiKey || mainProfile.apiKey) ? (mainProfile.ApiKey || mainProfile.apiKey) : (config.ApiKey || "");
+                var existingKey = mainProfile ? (mainProfile.ApiKey || mainProfile.apiKey || "") : (!config.SyncUserId || sameUser(config.SyncUserId, mainUserId) ? (config.ApiKey || "") : "");
                 mainApiKeyInput.value = "";
                 mainApiKeyInput.placeholder = existingKey ? tr("已配置，留空保持不变", "Already set; leave empty to keep it") : "cpk_…";
                 mainApiKeyInput.setAttribute("data-existing-key", existingKey);
@@ -257,7 +268,7 @@ define([], function () {
                     mediaLibrarySyncInput.checked = config.MediaLibrarySyncEnabled !== false;
                 }
                 renderProfiles(profiles.filter(function (profile) {
-                    return !mainUserId || String(profile.UserId || profile.userId || "").toLowerCase() !== mainUserId.toLowerCase();
+                    return !mainUserId || !sameUser(profile.UserId || profile.userId, mainUserId);
                 }));
             }).catch(function (error) {
                 console.error("CinePersona settings could not be loaded", error);
@@ -296,12 +307,12 @@ define([], function () {
                     config.MediaLibrarySyncEnabled = mediaLibrarySyncInput.checked;
                 }
                 var profiles = collectProfiles().filter(function (profile) {
-                    return String(profile.UserId || "").toLowerCase() !== mainUserId.toLowerCase();
+                    return !sameUser(profile.UserId, mainUserId);
                 });
-                profiles.push({ UserId: mainUserId, ApiKey: mainKey, Enabled: true });
+                profiles.push({ UserId: mainUserId, ApiKey: mainKey });
                 config.ApiKey = mainKey;
                 config.SyncUserId = mainUserId;
-                config.UserProfiles = profiles;
+                config.UserProfiles = profiles.map(function (profile) { return keepSyncState(config.UserProfiles, profile); });
                 return ApiClient.updatePluginConfiguration(pluginUniqueId, config);
             }).then(function () {
                 setStatus(tr("已保存，插件会使用新配置。", "Saved. The plugin now uses the new settings."), "success");
@@ -317,7 +328,7 @@ define([], function () {
             return false;
         }
 
-        page.addEventListener("viewshow", initialize);
+        page.addEventListener("viewshow", function () { if (initialized) { load(); } else { initialize(); } });
         initialize();
     };
 });

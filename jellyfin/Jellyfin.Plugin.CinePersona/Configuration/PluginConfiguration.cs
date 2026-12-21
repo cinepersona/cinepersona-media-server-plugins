@@ -93,7 +93,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
         foreach (var profile in UserProfiles)
         {
-            if (profile is not null && !string.IsNullOrWhiteSpace(profile.UserId))
+            // Older versions could save one user twice, with and without dashes. Use the profile that plays use.
+            if (profile is not null && !string.IsNullOrWhiteSpace(profile.UserId)
+                && ReferenceEquals(FindUserProfile(profile.UserId), profile))
             {
                 yield return profile;
             }
