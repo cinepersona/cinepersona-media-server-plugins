@@ -14,7 +14,7 @@
 
 ## 包含组件
 
-- `jellyfin/Jellyfin.Plugin.CinePersona`：Jellyfin 10.10+ 原生 C# 插件。
+- `jellyfin/Jellyfin.Plugin.CinePersona`：Jellyfin 10.10+ 原生 C# 插件，分两份编译：10.10 用 `.NET 8`，10.11 及以后（含 12.x）用 `.NET 9`。
 - `Emby.Plugin.CinePersona`：Emby Server 4.8.x 原生 C# 插件（分标准审核版与 Geek 网页增强版）。
 - `plex/CinePersona.PlexRelay`：Plex Webhook 轻量转发服务（Go）。
 
@@ -22,8 +22,8 @@
 
 | 版本 | 下载文件 | 适合人群 | 绑定方式 |
 | :--- | :--- | :--- | :--- |
-| **标准版（推荐多数人）** | [`Emby.Plugin.CinePersona.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/download/v1.2.1/Emby.Plugin.CinePersona.dll) | 只需要后台自动同步电影/剧集进度与评分，不改动 Emby 网页文件，最稳定 | Emby 插件设置填 API Key |
-| **网页打分版（Geek 进阶）** | [`Emby.Plugin.CinePersona.Geek.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/download/v1.2.1/Emby.Plugin.CinePersona.Geek.dll) | 想在 Emby 电影详情页直接点「★ 评分 & 写短评」（如上方截图），会注入 `dashboard-ui/index.html` | 8 位设备码或 API Key |
+| **标准版（推荐多数人）** | [`Emby.Plugin.CinePersona.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/latest/download/Emby.Plugin.CinePersona.dll) | 只需要后台自动同步电影/剧集进度与评分，不改动 Emby 网页文件，最稳定 | Emby 插件设置填 API Key |
+| **网页打分版（Geek 进阶）** | [`Emby.Plugin.CinePersona.Geek.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/latest/download/Emby.Plugin.CinePersona.Geek.dll) | 想在 Emby 电影详情页直接点「★ 评分 & 写短评」（如上方截图），会注入 `dashboard-ui/index.html` | 8 位设备码或 API Key |
 
 ## 安装方式
 

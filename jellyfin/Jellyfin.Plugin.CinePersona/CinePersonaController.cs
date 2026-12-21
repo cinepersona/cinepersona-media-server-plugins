@@ -94,7 +94,7 @@ public sealed class CinePersonaController : ControllerBase
         var configuration = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         var userId = GetCurrentUserId();
         var profile = configuration.FindUserProfile(userId);
-        if (profile is null && string.Equals(configuration.SyncUserId, userId, StringComparison.OrdinalIgnoreCase))
+        if (profile is null && PluginConfiguration.IsSameUser(configuration.SyncUserId, userId))
         {
             profile = new UserSyncProfile
             {
@@ -397,7 +397,7 @@ public sealed class CinePersonaController : ControllerBase
 
         // Keep installations that explicitly configured the old single-user
         // mode working, without ever using its key for another user.
-        if (string.Equals(configuration.SyncUserId, userId, StringComparison.OrdinalIgnoreCase))
+        if (PluginConfiguration.IsSameUser(configuration.SyncUserId, userId))
         {
             return (configuration.ApiKey ?? string.Empty).Trim();
         }

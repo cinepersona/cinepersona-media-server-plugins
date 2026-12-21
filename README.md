@@ -14,7 +14,7 @@ Official media server sync plugins for [CinePersona](https://cinepersona.com) �
 
 ## Included Components
 
-- **`jellyfin/Jellyfin.Plugin.CinePersona`** — Native C# plugin for **Jellyfin 10.10+** (`.NET 8`).
+- **`jellyfin/Jellyfin.Plugin.CinePersona`** — Native C# plugin for **Jellyfin 10.10+**, built twice: `.NET 8` for 10.10, `.NET 9` for 10.11 and later (including 12.x).
 - **`Emby.Plugin.CinePersona`** — Native C# plugin for **Emby Server 4.8.x** (available in both a standard catalog build and a Geek build with Web UI rating injection).
 - **`plex/CinePersona.PlexRelay`** — Lightweight Go companion webhook relay for **Plex**.
 
@@ -45,8 +45,8 @@ Pick **one** of the two Emby builds (never install both at the same time):
 
 | Build | File | Best for | Pairing |
 | :--- | :--- | :--- | :--- |
-| **Standard (Recommended)** | [`Emby.Plugin.CinePersona.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/download/v1.2.1/Emby.Plugin.CinePersona.dll) | Most users — pure server-side movie/TV & rating sync without modifying Emby Web files | API Key in Emby plugin settings |
-| **Web Rating (Geek / Optional)** | [`Emby.Plugin.CinePersona.Geek.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/download/v1.2.1/Emby.Plugin.CinePersona.Geek.dll) | Users who want the in-page `★` rating & short-review dialog shown in the screenshots above (injects into `dashboard-ui/index.html`) | 8-digit device code or API Key |
+| **Standard (Recommended)** | [`Emby.Plugin.CinePersona.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/latest/download/Emby.Plugin.CinePersona.dll) | Most users — pure server-side movie/TV & rating sync without modifying Emby Web files | API Key in Emby plugin settings |
+| **Web Rating (Geek / Optional)** | [`Emby.Plugin.CinePersona.Geek.dll`](https://github.com/cinepersona/cinepersona-media-server-plugins/releases/latest/download/Emby.Plugin.CinePersona.Geek.dll) | Users who want the in-page `★` rating & short-review dialog shown in the screenshots above (injects into `dashboard-ui/index.html`) | 8-digit device code or API Key |
 
 1. Download the single DLL you want above (or browse [GitHub Releases](https://github.com/cinepersona/cinepersona-media-server-plugins/releases)).
 2. Place the DLL into Emby Server's `plugins` folder and restart Emby.

@@ -29,6 +29,16 @@ public class PluginConfiguration : BasePluginConfiguration
     /// </summary>
     public List<UserSyncProfile> UserProfiles { get; set; } = new();
 
+    /// <summary>
+    /// The web client writes user ids without dashes, the server formats them with dashes.
+    /// </summary>
+    public static bool IsSameUser(string? left, string? right)
+    {
+        return Guid.TryParse(left, out var leftId) && Guid.TryParse(right, out var rightId)
+            ? leftId == rightId
+            : string.Equals(left?.Trim(), right?.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
     public UserSyncProfile? FindUserProfile(string userId)
     {
         var normalizedUserId = (userId ?? string.Empty).Trim();
@@ -39,7 +49,7 @@ public class PluginConfiguration : BasePluginConfiguration
 
         return (UserProfiles ?? new List<UserSyncProfile>())
             .FirstOrDefault(profile => profile is not null
-                && string.Equals(profile.UserId, normalizedUserId, StringComparison.OrdinalIgnoreCase));
+                && IsSameUser(profile.UserId, normalizedUserId));
     }
 
     public UserSyncProfile? GetOrCreateUserProfile(string userId)
@@ -69,7 +79,7 @@ public class PluginConfiguration : BasePluginConfiguration
         UserProfiles ??= new List<UserSyncProfile>();
         if (!string.IsNullOrWhiteSpace(ApiKey) && !string.IsNullOrWhiteSpace(SyncUserId)
             && !UserProfiles.Any(profile => profile is not null
-                && string.Equals(profile.UserId, SyncUserId, StringComparison.OrdinalIgnoreCase)))
+                && IsSameUser(profile.UserId, SyncUserId)))
         {
             UserProfiles.Add(new UserSyncProfile
             {

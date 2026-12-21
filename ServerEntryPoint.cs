@@ -59,6 +59,7 @@ namespace Emby.Plugin.CinePersona
 
         public void Run()
         {
+            MigrateInternalUserIds();
             _sessionManager.PlaybackStart += OnEpisodePlaybackProgress;
             _sessionManager.PlaybackProgress += OnEpisodePlaybackProgress;
             _sessionManager.PlaybackStopped += OnPlaybackStopped;
@@ -68,6 +69,64 @@ namespace Emby.Plugin.CinePersona
                 null,
                 ReverseSyncInitialDelay,
                 ReverseSyncPollInterval);
+        }
+
+        // Up to 1.2.2 pairing from the movie page stored Emby's internal user number, which
+        // no background sync could match. Rewrite those profiles to the user's GUID.
+        private void MigrateInternalUserIds()
+        {
+            try
+            {
+                var plugin = Plugin.Instance;
+                var profiles = plugin?.Configuration?.UserProfiles;
+                if (profiles == null)
+                {
+                    return;
+                }
+
+                var changed = false;
+                foreach (var profile in new List<UserSyncProfile>(profiles))
+                {
+                    if (profile == null || !long.TryParse(profile.UserId, out var internalId))
+                    {
+                        continue;
+                    }
+
+                    var user = _userManager.GetUserById(internalId);
+                    if (user == null)
+                    {
+                        continue;
+                    }
+
+                    var userId = user.Id.ToString("N");
+                    var existing = plugin.Configuration.FindUserProfile(userId);
+                    if (existing == null)
+                    {
+                        profile.UserId = userId;
+                    }
+                    else
+                    {
+                        if (string.IsNullOrWhiteSpace(existing.ApiKey))
+                        {
+                            existing.ApiKey = profile.ApiKey;
+                            existing.Enabled = profile.Enabled;
+                        }
+
+                        profiles.Remove(profile);
+                    }
+
+                    changed = true;
+                }
+
+                if (changed)
+                {
+                    plugin.SaveConfiguration();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.ErrorException("CinePersona 用户配置迁移失败", ex);
+            }
         }
 
         private async void OnPlaybackStopped(object sender, PlaybackStopEventArgs e)
@@ -557,7 +616,7 @@ namespace Emby.Plugin.CinePersona
 
             var configuration = plugin.Configuration ?? new PluginConfiguration();
             var profile = configuration.FindUserProfile(userId);
-            if (profile == null && string.Equals(configuration.SyncUserId, userId, StringComparison.OrdinalIgnoreCase))
+            if (profile == null && PluginConfiguration.IsSameUser(configuration.SyncUserId, userId))
             {
                 profile = new UserSyncProfile
                 {
@@ -673,7 +732,7 @@ namespace Emby.Plugin.CinePersona
             var configuration = Plugin.Instance?.Configuration;
             if (configuration == null) return;
             var profile = configuration.FindUserProfile(userId);
-            if (profile == null && string.Equals(configuration.SyncUserId, userId, StringComparison.OrdinalIgnoreCase))
+            if (profile == null && PluginConfiguration.IsSameUser(configuration.SyncUserId, userId))
                 profile = new UserSyncProfile { UserId = userId, ApiKey = configuration.ApiKey, Enabled = true };
             if (profile?.Enabled != true) return;
             var series = episode.Series;

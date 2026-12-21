@@ -84,6 +84,7 @@
             function element(tagName, className, text) { var node = document.createElement(tagName); if (className) { node.className = className; } if (text) { node.textContent = text; } return node; }
             function userId(user) { return user && (user.Id || user.id) ? String(user.Id || user.id) : ""; }
             function userName(user) { return user && (user.Name || user.name) ? String(user.Name || user.name) : "未命名用户"; }
+            function sameUser(left, right) { return String(left || "").replace(/-/g, "").toLowerCase() === String(right || "").replace(/-/g, "").toLowerCase(); }
             function currentUserId() { return window.ApiClient && typeof ApiClient.getCurrentUserId === "function" ? (ApiClient.getCurrentUserId() || "") : ""; }
             function getUsers() {
                 if (window.ApiClient && typeof ApiClient.getUsers === "function") {
@@ -95,15 +96,14 @@
             }
             function normalizedProfiles(config) {
                 var profiles = Array.isArray(config.UserProfiles) ? config.UserProfiles.slice() : [];
-                if (config.ApiKey && config.SyncUserId && !profiles.some(function (profile) { return profile && String(profile.UserId || profile.userId || "").toLowerCase() === String(config.SyncUserId).toLowerCase(); })) {
+                if (config.ApiKey && config.SyncUserId && !profiles.some(function (profile) { return profile && sameUser(profile.UserId || profile.userId, config.SyncUserId); })) {
                     profiles.push({ UserId: config.SyncUserId, ApiKey: config.ApiKey, Enabled: true });
                 }
                 return profiles;
             }
             function findProfile(profiles, userIdValue) {
-                var normalizedId = String(userIdValue || "").toLowerCase();
                 for (var i = 0; i < profiles.length; i += 1) {
-                    if (profiles[i] && String(profiles[i].UserId || profiles[i].userId || "").toLowerCase() === normalizedId) { return profiles[i]; }
+                    if (profiles[i] && sameUser(profiles[i].UserId || profiles[i].userId, userIdValue)) { return profiles[i]; }
                 }
                 return null;
             }
@@ -112,7 +112,7 @@
                 mediaUsers.forEach(function (user) {
                     var id = userId(user); if (!id) { return; }
                     var option = element("option", "", userName(user)); option.value = id;
-                    if (id.toLowerCase() === String(selectedId || "").toLowerCase()) { option.selected = true; found = true; }
+                    if (sameUser(id, selectedId)) { option.selected = true; found = true; }
                     select.appendChild(option);
                 });
                 if (selectedId && !found) { var saved = element("option", "", "已保存用户（" + selectedId + "）"); saved.value = selectedId; saved.selected = true; select.appendChild(saved); }
@@ -155,7 +155,7 @@
                     var config = values[0] || {}; mediaUsers = values[1] || [];
                     var profiles = normalizedProfiles(config); var mainUserId = currentUserId() || config.SyncUserId || ""; var mainProfile = findProfile(profiles, mainUserId); var existingKey = mainProfile && (mainProfile.ApiKey || mainProfile.apiKey) ? (mainProfile.ApiKey || mainProfile.apiKey) : (config.ApiKey || "");
                     mainApiKeyInput.value = ""; mainApiKeyInput.placeholder = existingKey ? "已配置，留空保持不变" : "cpk_…"; mainApiKeyInput.setAttribute("data-existing-key", existingKey); reverseSyncInput.checked = config.ReverseSyncEnabled !== false; mediaLibrarySyncInput.checked = config.MediaLibrarySyncEnabled !== false;
-                    renderProfiles(profiles.filter(function (profile) { return !mainUserId || String(profile.UserId || profile.userId || "").toLowerCase() !== mainUserId.toLowerCase(); }));
+                    renderProfiles(profiles.filter(function (profile) { return !mainUserId || !sameUser(profile.UserId || profile.userId, mainUserId); }));
                 }).catch(function (error) { console.error("CinePersona 配置读取失败", error); setStatus("读取配置失败，请刷新后重试。", "error"); });
             }
             form.addEventListener("submit", function (event) {
@@ -165,7 +165,7 @@
                     var mainUserId = currentUserId();
                     if (!mainKey) { throw new Error("请填写主账号 API Key。"); }
                     if (!mainUserId) { throw new Error("无法识别当前管理员账号，请刷新页面后重试。"); }
-                    var profiles = collectProfiles().filter(function (profile) { return String(profile.UserId || "").toLowerCase() !== mainUserId.toLowerCase(); });
+                    var profiles = collectProfiles().filter(function (profile) { return !sameUser(profile.UserId, mainUserId); });
                     profiles.push({ UserId: mainUserId, ApiKey: mainKey, Enabled: true });
                     ApiClient.getPluginConfiguration(pluginUniqueId).then(function (config) {
                         config.ApiKey = mainKey; config.SyncUserId = mainUserId; config.ReverseSyncEnabled = reverseSyncInput.checked; config.MediaLibrarySyncEnabled = mediaLibrarySyncInput.checked; config.UserProfiles = profiles;

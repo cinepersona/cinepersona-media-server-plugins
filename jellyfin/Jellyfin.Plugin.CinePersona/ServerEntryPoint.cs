@@ -4,8 +4,12 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Jellyfin.Data.Entities;
 using Jellyfin.Data.Enums;
+#if JELLYFIN_10_11
+using Jellyfin.Database.Implementations.Entities;
+#else
+using Jellyfin.Data.Entities;
+#endif
 using Jellyfin.Plugin.CinePersona.Configuration;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
@@ -592,7 +596,7 @@ public sealed class ServerEntryPoint : IHostedService
         }
 
         var profile = configuration.FindUserProfile(userId);
-        if (profile is null && string.Equals(configuration.SyncUserId, userId, StringComparison.OrdinalIgnoreCase))
+        if (profile is null && PluginConfiguration.IsSameUser(configuration.SyncUserId, userId))
         {
             profile = new UserSyncProfile
             {
@@ -713,7 +717,7 @@ public sealed class ServerEntryPoint : IHostedService
         var configuration = Plugin.Instance?.Configuration;
         if (configuration == null || string.IsNullOrWhiteSpace(userId)) return;
         var profile = configuration.FindUserProfile(userId);
-        if (profile == null && string.Equals(configuration.SyncUserId, userId, StringComparison.OrdinalIgnoreCase))
+        if (profile == null && PluginConfiguration.IsSameUser(configuration.SyncUserId, userId))
             profile = new UserSyncProfile { UserId = userId, ApiKey = configuration.ApiKey, Enabled = true };
         if (profile?.Enabled != true) return;
         var series = episode.Series;

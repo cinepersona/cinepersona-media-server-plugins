@@ -30,6 +30,16 @@ namespace Emby.Plugin.CinePersona.Configuration
         /// </summary>
         public List<UserSyncProfile> UserProfiles { get; set; } = new List<UserSyncProfile>();
 
+        /// <summary>
+        /// Emby writes the same user id with or without dashes depending on the API.
+        /// </summary>
+        public static bool IsSameUser(string left, string right)
+        {
+            return Guid.TryParse(left, out var leftId) && Guid.TryParse(right, out var rightId)
+                ? leftId == rightId
+                : string.Equals(left?.Trim(), right?.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
         public UserSyncProfile FindUserProfile(string userId)
         {
             var normalizedUserId = (userId ?? string.Empty).Trim();
@@ -40,7 +50,7 @@ namespace Emby.Plugin.CinePersona.Configuration
 
             return (UserProfiles ?? new List<UserSyncProfile>())
                 .FirstOrDefault(profile => profile != null
-                    && string.Equals(profile.UserId, normalizedUserId, StringComparison.OrdinalIgnoreCase));
+                    && IsSameUser(profile.UserId, normalizedUserId));
         }
 
         public UserSyncProfile GetOrCreateUserProfile(string userId)
@@ -81,7 +91,7 @@ namespace Emby.Plugin.CinePersona.Configuration
 
             if (!string.IsNullOrWhiteSpace(ApiKey) && !string.IsNullOrWhiteSpace(SyncUserId)
                 && !UserProfiles.Any(profile => profile != null
-                    && string.Equals(profile.UserId, SyncUserId, StringComparison.OrdinalIgnoreCase)))
+                    && IsSameUser(profile.UserId, SyncUserId)))
             {
                 UserProfiles.Add(new UserSyncProfile
                 {
