@@ -24,6 +24,7 @@ Official media server sync plugins for [CinePersona](https://cinepersona.com) â€
 - **Bidirectional Sync**: Optionally syncs watched status and ratings back from CinePersona to your media server every 6 hours.
 - **RFC 8628 Device-Code Pairing**: Link each media server user to their own CinePersona account with a one-click browser verification code (or configure an API key manually at `https://cinepersona.com/settings/api-keys`).
 - **In-Page Rating & Short Review Dialog** *(Jellyfin & Emby Geek build)*: Adds a rating trigger right in the movie detail action bar to rate (1â€“10), write short reviews, mark spoilers, and jump straight to the CinePersona film page.
+- **English and Chinese Interface**: Settings and dialogs follow the language of the media server's web interface.
 
 ## Installation
 

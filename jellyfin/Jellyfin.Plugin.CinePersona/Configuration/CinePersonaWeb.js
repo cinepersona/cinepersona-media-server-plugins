@@ -9,11 +9,17 @@
         }
     } catch (e) {}
 
-    if (window.__cinePersonaWebVersion === "1.2.1") {
+    if (window.__cinePersonaWebVersion === "1.2.4") {
         return;
     }
-    window.__cinePersonaWebVersion = "1.2.1";
+    window.__cinePersonaWebVersion = "1.2.4";
     window.__cinePersonaWebLoaded = true;
+
+    // English unless the server's web interface is shown in Chinese.
+    function tr(zh, en) {
+        var lang = document.documentElement.getAttribute("lang") || navigator.language || "";
+        return /^zh/i.test(lang) ? zh : en;
+    }
 
     var state = {
         itemId: null,
@@ -225,7 +231,7 @@
     function formatRating(rating) {
         var value = validRating(rating);
         if (!value) {
-            return "评分";
+            return tr("评分", "Rate");
         }
         return (Math.round(value * 10) / 10).toString() + "/10";
     }
@@ -387,7 +393,7 @@
         link.href = url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.title = "在 CinePersona 查看评分和短评";
+        link.title = tr("在 CinePersona 查看评分和短评", "See ratings and reviews on CinePersona");
         host.appendChild(document.createTextNode(", "));
         host.appendChild(link);
     }
@@ -416,10 +422,10 @@
             var rating = itemRating(state.item);
             btn.className += rating ? " is-rated" : "";
             btn.title = state.settings && state.settings.Configured
-                ? (rating ? "修改 CinePersona 评分（" + formatRating(rating) + "）" : "在 CinePersona 评分并写短评")
-                : "连接 CinePersona";
+                ? (rating ? tr("修改 CinePersona 评分（", "Change CinePersona rating (") + formatRating(rating) + tr("）", ")") : tr("在 CinePersona 评分并写短评", "Rate and review on CinePersona"))
+                : tr("连接 CinePersona", "Connect CinePersona");
             btn.setAttribute("aria-label", btn.title);
-            btn.innerHTML = '<span class="cinepersona-btn-icon">★</span><span class="cinepersona-btn-label">' + (state.settings && state.settings.Configured ? formatRating(rating) : "连接") + '</span>';
+            btn.innerHTML = '<span class="cinepersona-btn-icon">★</span><span class="cinepersona-btn-label">' + (state.settings && state.settings.Configured ? formatRating(rating) : tr("连接", "Connect")) + '</span>';
             btn.addEventListener("click", openModal);
 
             var userRatingBtn = btnBar.querySelector(".btnUserRating");
@@ -458,7 +464,7 @@
                 container.appendChild(star);
             })(value);
         }
-        scoreLabel.textContent = state.rating ? state.rating + " / 10" : "请选择评分";
+        scoreLabel.textContent = state.rating ? state.rating + " / 10" : tr("请选择评分", "Pick a rating");
     }
 
     function closeModal() {
@@ -519,17 +525,17 @@
 
         function renderConfiguredView() {
             card.innerHTML = "";
-            var title = makeElement("h2", "cinepersona-review-title", "CinePersona 连接设置");
-            var copy = makeElement("p", "cinepersona-review-copy", "当前 Jellyfin 用户已连接 CinePersona 账号。");
+            var title = makeElement("h2", "cinepersona-review-title", tr("CinePersona 连接设置", "CinePersona connection"));
+            var copy = makeElement("p", "cinepersona-review-copy", tr("当前 Jellyfin 用户已连接 CinePersona 账号。", "This Jellyfin user is connected to a CinePersona account."));
 
             var enabledLabel = makeElement("label", "cinepersona-review-spoiler");
             var enabledInput = document.createElement("input");
             enabledInput.type = "checkbox";
             enabledInput.checked = settings.Enabled !== false;
             enabledLabel.appendChild(enabledInput);
-            enabledLabel.appendChild(document.createTextNode("启用同步"));
+            enabledLabel.appendChild(document.createTextNode(tr("启用同步", "Sync enabled")));
 
-            var rebindBtn = makeElement("button", "cinepersona-manual-toggle", "重新绑定账号");
+            var rebindBtn = makeElement("button", "cinepersona-manual-toggle", tr("重新绑定账号", "Connect a different account"));
             rebindBtn.type = "button";
             rebindBtn.style.display = "block";
             rebindBtn.style.margin = "12px 0 6px";
@@ -537,7 +543,7 @@
                 renderDeviceCodeView();
             });
 
-            var manualToggle = makeElement("button", "cinepersona-manual-toggle", "修改 API Key（高级）");
+            var manualToggle = makeElement("button", "cinepersona-manual-toggle", tr("修改 API Key（高级）", "Change API key (advanced)"));
             manualToggle.type = "button";
             var manualSection = makeElement("div");
             manualSection.style.display = "none";
@@ -547,12 +553,12 @@
             var keyInput = makeElement("input", "cinepersona-review-text");
             keyInput.type = "password";
             keyInput.autocomplete = "off";
-            keyInput.placeholder = "留空保持当前 Key 不变";
+            keyInput.placeholder = tr("留空保持当前 Key 不变", "Leave empty to keep the current key");
             keyInput.style.minHeight = "38px";
             keyInput.style.height = "38px";
             keyInput.style.padding = "6px 10px";
 
-            var keyLink = makeElement("a", "cinepersona-review-note", "获取 API Key ↗");
+            var keyLink = makeElement("a", "cinepersona-review-note", tr("获取 API Key ↗", "Get an API key ↗"));
             keyLink.href = "https://cinepersona.com/settings/api-keys";
             keyLink.target = "_blank";
             keyLink.rel = "noopener noreferrer";
@@ -564,13 +570,13 @@
             manualToggle.addEventListener("click", function () {
                 var isHidden = manualSection.style.display === "none";
                 manualSection.style.display = isHidden ? "block" : "none";
-                manualToggle.textContent = isHidden ? "收起 API Key" : "修改 API Key（高级）";
+                manualToggle.textContent = isHidden ? tr("收起 API Key", "Hide API key") : tr("修改 API Key（高级）", "Change API key (advanced)");
             });
 
             var status = makeElement("p", "cinepersona-review-status");
             var actions = makeElement("div", "cinepersona-review-actions");
-            var cancel = makeElement("button", "cinepersona-review-action", "关闭");
-            var submit = makeElement("button", "cinepersona-review-action primary", "保存设置");
+            var cancel = makeElement("button", "cinepersona-review-action", tr("关闭", "Close"));
+            var submit = makeElement("button", "cinepersona-review-action primary", tr("保存设置", "Save"));
             cancel.type = "button";
             submit.type = "button";
 
@@ -579,7 +585,7 @@
                 submit.disabled = true;
                 cancel.disabled = true;
                 status.style.color = "";
-                status.textContent = "正在保存…";
+                status.textContent = tr("正在保存…", "Saving…");
 
                 var payload = {
                     Enabled: !!enabledInput.checked
@@ -598,7 +604,7 @@
                         Enabled: result && (result.Enabled !== undefined ? result.Enabled !== false : result.enabled !== false)
                     };
                     status.style.color = "#238653";
-                    status.textContent = "已保存。";
+                    status.textContent = tr("已保存。", "Saved.");
                     window.setTimeout(function () {
                         closeModal();
                         refresh();
@@ -606,7 +612,7 @@
                 }).catch(function (error) {
                     submit.disabled = false;
                     cancel.disabled = false;
-                    status.textContent = "保存失败：" + (error && error.message ? error.message : "请稍后重试");
+                    status.textContent = tr("保存失败：", "Could not save: ") + (error && error.message ? error.message : tr("请稍后重试", "please try again later"));
                 });
             });
 
@@ -630,14 +636,14 @@
             }
 
             card.innerHTML = "";
-            var title = makeElement("h2", "cinepersona-review-title", "连接 CinePersona");
-            var copy = makeElement("p", "cinepersona-review-copy", "在浏览器中确认授权，即可自动完成绑定。");
+            var title = makeElement("h2", "cinepersona-review-title", tr("连接 CinePersona", "Connect CinePersona"));
+            var copy = makeElement("p", "cinepersona-review-copy", tr("在浏览器中确认授权，即可自动完成绑定。", "Confirm in your browser and this user is connected automatically."));
             var codeContainer = makeElement("div");
             codeContainer.style.textAlign = "center";
-            var loadingText = makeElement("p", "cinepersona-review-copy", "正在申请设备授权码…");
+            var loadingText = makeElement("p", "cinepersona-review-copy", tr("正在申请设备授权码…", "Requesting a code…"));
             codeContainer.appendChild(loadingText);
 
-            var manualToggle = makeElement("button", "cinepersona-manual-toggle", "手动输入 API Key（高级）");
+            var manualToggle = makeElement("button", "cinepersona-manual-toggle", tr("手动输入 API Key（高级）", "Enter an API key (advanced)"));
             manualToggle.type = "button";
 
             var manualSection = makeElement("div");
@@ -653,19 +659,19 @@
             keyInput.style.height = "38px";
             keyInput.style.padding = "6px 10px";
 
-            var keyLink = makeElement("a", "cinepersona-review-note", "获取 API Key ↗");
+            var keyLink = makeElement("a", "cinepersona-review-note", tr("获取 API Key ↗", "Get an API key ↗"));
             keyLink.href = "https://cinepersona.com/settings/api-keys";
             keyLink.target = "_blank";
             keyLink.rel = "noopener noreferrer";
 
-            var manualSaveBtn = makeElement("button", "cinepersona-review-action primary", "保存 Key");
+            var manualSaveBtn = makeElement("button", "cinepersona-review-action primary", tr("保存 Key", "Save key"));
             manualSaveBtn.type = "button";
             manualSaveBtn.style.marginTop = "8px";
 
             manualSaveBtn.addEventListener("click", function () {
                 var val = keyInput.value.trim();
                 if (!val) {
-                    status.textContent = "请填写 API Key。";
+                    status.textContent = tr("请填写 API Key。", "Enter an API key.");
                     return;
                 }
                 if (state.pollTimer) {
@@ -674,7 +680,7 @@
                 }
                 manualSaveBtn.disabled = true;
                 status.style.color = "";
-                status.textContent = "正在保存…";
+                status.textContent = tr("正在保存…", "Saving…");
                 apiRequest("CinePersona/Settings", {
                     method: "POST",
                     body: JSON.stringify({ ApiKey: val, Enabled: true })
@@ -684,14 +690,14 @@
                         Enabled: result && (result.Enabled !== undefined ? result.Enabled !== false : result.enabled !== false)
                     };
                     status.style.color = "#238653";
-                    status.textContent = "已连接 CinePersona。";
+                    status.textContent = tr("已连接 CinePersona。", "Connected to CinePersona.");
                     window.setTimeout(function () {
                         closeModal();
                         refresh();
                     }, 450);
                 }).catch(function (error) {
                     manualSaveBtn.disabled = false;
-                    status.textContent = "保存失败：" + (error && error.message ? error.message : "请稍后重试");
+                    status.textContent = tr("保存失败：", "Could not save: ") + (error && error.message ? error.message : tr("请稍后重试", "please try again later"));
                 });
             });
 
@@ -703,12 +709,12 @@
             manualToggle.addEventListener("click", function () {
                 var isHidden = manualSection.style.display === "none";
                 manualSection.style.display = isHidden ? "block" : "none";
-                manualToggle.textContent = isHidden ? "收起 API Key" : "手动输入 API Key（高级）";
+                manualToggle.textContent = isHidden ? tr("收起 API Key", "Hide API key") : tr("手动输入 API Key（高级）", "Enter an API key (advanced)");
             });
 
             var status = makeElement("p", "cinepersona-review-status");
             var actions = makeElement("div", "cinepersona-review-actions");
-            var cancel = makeElement("button", "cinepersona-review-action", "取消");
+            var cancel = makeElement("button", "cinepersona-review-action", tr("取消", "Cancel"));
             cancel.type = "button";
             cancel.addEventListener("click", closeModal);
             actions.appendChild(cancel);
@@ -725,23 +731,23 @@
                 var userCode = data ? String(data.userCode || data.UserCode || "") : "";
                 var deviceCode = data ? String(data.deviceCode || data.DeviceCode || "") : "";
                 if (!userCode || !deviceCode) {
-                    loadingText.textContent = "获取设备码失败，请重试或使用手动 Key。";
+                    loadingText.textContent = tr("获取设备码失败，请重试或使用手动 Key。", "Could not get a code. Try again or enter an API key.");
                     return;
                 }
 
                 codeContainer.innerHTML = "";
                 var codeBox = makeElement("div", "cinepersona-code-box", userCode);
-                codeBox.title = "点击复制";
+                codeBox.title = tr("点击复制", "Click to copy");
 
-                var codeHint = makeElement("p", "cinepersona-code-hint", "点击上方代码快速复制");
+                var codeHint = makeElement("p", "cinepersona-code-hint", tr("点击上方代码快速复制", "Click the code to copy it"));
 
                 codeBox.addEventListener("click", function () {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(userCode).then(function () {
-                            codeHint.textContent = "已复制到剪贴板！";
+                            codeHint.textContent = tr("已复制到剪贴板！", "Copied!");
                             codeHint.style.color = "#238653";
                             window.setTimeout(function () {
-                                codeHint.textContent = "点击上方代码快速复制";
+                                codeHint.textContent = tr("点击上方代码快速复制", "Click the code to copy it");
                                 codeHint.style.color = "";
                             }, 2000);
                         }).catch(function () {});
@@ -749,7 +755,7 @@
                 });
 
                 var verifyUrl = (data.verificationUrl || data.VerificationUrl || "https://cinepersona.com/activate") + "?code=" + encodeURIComponent(userCode);
-                var authLink = makeElement("a", "cinepersona-review-action primary", "打开网页授权 ↗");
+                var authLink = makeElement("a", "cinepersona-review-action primary", tr("打开网页授权 ↗", "Open CinePersona to confirm ↗"));
                 authLink.href = verifyUrl;
                 authLink.target = "_blank";
                 authLink.rel = "noopener noreferrer";
@@ -763,7 +769,7 @@
                 pollStatus.style.fontSize = "13px";
                 pollStatus.style.textAlign = "center";
                 pollStatus.style.color = "#637083";
-                pollStatus.innerHTML = '<span class="cinepersona-pulse-dot"></span>等待授权中，完成后将自动连接…';
+                pollStatus.innerHTML = '<span class="cinepersona-pulse-dot"></span>' + tr("等待授权中，完成后将自动连接…", "Waiting for you to confirm…");
 
                 codeContainer.appendChild(codeBox);
                 codeContainer.appendChild(codeHint);
@@ -786,7 +792,7 @@
                             state.settings = { Configured: true, Enabled: true };
                             pollStatus.style.color = "#238653";
                             var uName = res.userName || res.UserName || "";
-                            pollStatus.textContent = "✓ 授权成功！" + (uName ? "欢迎你，" + uName : "已连接 CinePersona。");
+                            pollStatus.textContent = tr("✓ 授权成功！", "✓ Connected! ") + (uName ? tr("欢迎你，", "Welcome, ") + uName : tr("已连接 CinePersona。", "Connected to CinePersona."));
                             window.setTimeout(function () {
                                 closeModal();
                                 refresh();
@@ -797,8 +803,8 @@
                                 state.pollTimer = null;
                             }
                             pollStatus.style.color = "#b42318";
-                            pollStatus.textContent = "授权码已过期。";
-                            var retryBtn = makeElement("button", "cinepersona-review-action", "重新获取");
+                            pollStatus.textContent = tr("授权码已过期。", "This code has expired.");
+                            var retryBtn = makeElement("button", "cinepersona-review-action", tr("重新获取", "Get a new code"));
                             retryBtn.type = "button";
                             retryBtn.style.marginTop = "8px";
                             retryBtn.addEventListener("click", function () {
@@ -812,8 +818,8 @@
                     });
                 }, intervalMs);
             }).catch(function (err) {
-                loadingText.textContent = "获取设备码失败：" + (err && err.message ? err.message : "网络错误");
-                var retryBtn = makeElement("button", "cinepersona-review-action", "重试");
+                loadingText.textContent = tr("获取设备码失败：", "Could not get a code: ") + (err && err.message ? err.message : tr("网络错误", "network error"));
+                var retryBtn = makeElement("button", "cinepersona-review-action", tr("重试", "Try again"));
                 retryBtn.type = "button";
                 retryBtn.style.marginTop = "8px";
                 retryBtn.addEventListener("click", function () {
@@ -866,13 +872,13 @@
         modal.setAttribute("role", "dialog");
         modal.setAttribute("aria-modal", "true");
         var card = makeElement("div", "cinepersona-review-card" + (isDarkTheme() ? " theme-dark" : ""));
-        var title = makeElement("h2", "cinepersona-review-title", state.item.Name || "评价这部电影");
+        var title = makeElement("h2", "cinepersona-review-title", state.item.Name || tr("评价这部电影", "Rate this movie"));
         var stars = makeElement("div", "cinepersona-review-stars");
         var score = makeElement("p", "cinepersona-review-score");
-        var label = makeElement("label", "cinepersona-review-label", "短评（可选）");
+        var label = makeElement("label", "cinepersona-review-label", tr("短评（可选）", "Short review (optional)"));
         var textarea = makeElement("textarea", "cinepersona-review-text");
         textarea.id = "cinepersona-review-text";
-        textarea.placeholder = "写下这部电影给你的感受…";
+        textarea.placeholder = tr("写下这部电影给你的感受…", "What did you think of it?");
         textarea.maxLength = 4000;
         textarea.value = typeof activityReview === "string" ? activityReview : "";
         var spoilerLabel = makeElement("label", "cinepersona-review-spoiler");
@@ -880,13 +886,13 @@
         spoilerInput.type = "checkbox";
         spoilerInput.checked = state.hasSpoiler;
         spoilerLabel.appendChild(spoilerInput);
-        spoilerLabel.appendChild(document.createTextNode("这条短评包含剧透"));
+        spoilerLabel.appendChild(document.createTextNode(tr("这条短评包含剧透", "This review contains spoilers")));
         var status = makeElement("p", "cinepersona-review-status");
         var actions = makeElement("div", "cinepersona-review-actions");
-        var webLink = makeElement("a", "cinepersona-review-action cinepersona-review-action-link", "看完整评价");
-        var settingsLink = makeElement("button", "cinepersona-review-action cinepersona-review-action-link", "同步设置");
-        var cancel = makeElement("button", "cinepersona-review-action", "取消");
-        var submit = makeElement("button", "cinepersona-review-action primary", "保存");
+        var webLink = makeElement("a", "cinepersona-review-action cinepersona-review-action-link", tr("看完整评价", "View on CinePersona"));
+        var settingsLink = makeElement("button", "cinepersona-review-action cinepersona-review-action-link", tr("同步设置", "Sync settings"));
+        var cancel = makeElement("button", "cinepersona-review-action", tr("取消", "Cancel"));
+        var submit = makeElement("button", "cinepersona-review-action primary", tr("保存", "Save"));
         cancel.type = "button";
         submit.type = "button";
         settingsLink.type = "button";
@@ -896,7 +902,7 @@
             webLink.href = webUrl;
             webLink.target = "_blank";
             webLink.rel = "noopener noreferrer";
-            webLink.title = "打开 CinePersona 电影页";
+            webLink.title = tr("打开 CinePersona 电影页", "Open the CinePersona movie page");
         } else {
             webLink.style.display = "none";
         }
@@ -905,7 +911,7 @@
         cancel.addEventListener("click", closeModal);
         submit.addEventListener("click", function () {
             if (!state.rating) {
-                status.textContent = "请先选择评分。";
+                status.textContent = tr("请先选择评分。", "Pick a rating first.");
                 return;
             }
             var reviewText = textarea.value.trim();
@@ -913,7 +919,7 @@
             submit.disabled = true;
             cancel.disabled = true;
             status.style.color = "";
-            status.textContent = "正在保存…";
+            status.textContent = tr("正在保存…", "Saving…");
             Promise.all([
                 saveNativeRating(state.item, state.rating).catch(function () {}),
                 sendToCinePersona(state.item, state.rating, reviewText, state.hasSpoiler)
@@ -935,12 +941,12 @@
                 removeTriggers();
                 injectTriggers();
                 status.style.color = "#238653";
-                status.textContent = "已保存到 Jellyfin 和 CinePersona。";
+                status.textContent = tr("已保存到 Jellyfin 和 CinePersona。", "Saved to Jellyfin and CinePersona.");
                 window.setTimeout(closeModal, 650);
             }).catch(function (error) {
                 submit.disabled = false;
                 cancel.disabled = false;
-                status.textContent = "保存失败：" + (error && error.message ? error.message : "请稍后重试");
+                status.textContent = tr("保存失败：", "Could not save: ") + (error && error.message ? error.message : tr("请稍后重试", "please try again later"));
             });
         });
         actions.appendChild(webLink);

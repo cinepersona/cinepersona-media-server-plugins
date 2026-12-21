@@ -34,34 +34,34 @@
                 </a>
                 <div>
                     <p class="cinepersonaHeroEyebrow">Media watch sync</p>
-                    <h2 id="cinepersonaHeroTitle" class="cinepersonaHeroTitle">把看过的电影，留在 CinePersona</h2>
-                    <p class="cinepersonaHeroCopy">播放达到 80%，看过状态和星级评分自动同步。</p>
+                    <h2 id="cinepersonaHeroTitle" class="cinepersonaHeroTitle" data-zh="把看过的电影，留在 CinePersona">Keep every film you watch in CinePersona</h2>
+                    <p class="cinepersonaHeroCopy" data-zh="播放达到 80%，看过状态和星级评分自动同步。">Watched status and ratings sync on their own once playback reaches 80%.</p>
                 </div>
             </section>
 
             <form id="cinepersonaConfigurationForm" class="cinepersonaConfigurationForm">
-                <h2 class="cinepersonaSectionTitle">主账号</h2>
+                <h2 class="cinepersonaSectionTitle" data-zh="主账号">Main account</h2>
                 <div class="inputContainer">
                     <label class="inputLabel" for="txtApiKey">CinePersona API Key</label>
                     <input is="emby-input" type="password" id="txtApiKey" name="txtApiKey" autocomplete="new-password" placeholder="cpk_…" />
-                    <div class="fieldDescription"><a href="https://cinepersona.com/settings" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div>
+                    <div class="fieldDescription"><a href="https://cinepersona.com/settings" target="_blank" rel="noopener noreferrer" data-zh="获取 API Key ↗">Get an API key ↗</a></div>
                 </div>
 
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="chkReverseSync" />
-                    <span>启用 CinePersona → Jellyfin 定期同步（每 6 小时）</span>
+                    <span data-zh="启用 CinePersona → Jellyfin 定期同步（每 6 小时）">Sync from CinePersona to Jellyfin every 6 hours</span>
                 </label>
 
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="chkMediaLibrarySync" />
-                    <span>自动同步在库电影清单到 CinePersona（仅上传公开片库 ID 与画质，不上传服务器地址与密钥）</span>
+                    <span data-zh="自动同步在库电影清单到 CinePersona（仅上传公开片库 ID 与画质，不上传服务器地址与密钥）">Share the list of movies in this library with CinePersona (only public movie IDs and video quality, never the server address or keys)</span>
                 </label>
 
-                <h2 class="cinepersonaSectionTitle">其他用户</h2>
+                <h2 class="cinepersonaSectionTitle" data-zh="其他用户">Other users</h2>
                 <div id="cinepersonaProfiles" class="cinepersonaProfiles"></div>
-                <button is="emby-button" type="button" class="button-submit" id="btnAddProfile">添加用户</button>
+                <button is="emby-button" type="button" class="button-submit" id="btnAddProfile" data-zh="添加用户">Add user</button>
 
-                <button is="emby-button" type="submit" class="raised button-submit block" id="btnSave">保存设置</button>
+                <button is="emby-button" type="submit" class="raised button-submit block" id="btnSave" data-zh="保存设置">Save</button>
                 <div id="cinepersonaSaveStatus" class="cinepersonaSaveStatus" role="status" aria-live="polite"></div>
             </form>
         </div>
@@ -70,6 +70,13 @@
     <script type="text/javascript">
         (function () {
             var pluginUniqueId = "f62e8471-469b-43d8-b57f-f4a4d7d10002";
+
+            // English unless the server's web interface is shown in Chinese.
+            function tr(zh, en) {
+                var lang = document.documentElement.getAttribute("lang") || navigator.language || "";
+                return /^zh/i.test(lang) ? zh : en;
+            }
+            Array.prototype.forEach.call(document.querySelector(".cinepersonaConfigurationPage").querySelectorAll("[data-zh]"), function (node) { node.textContent = tr(node.getAttribute("data-zh"), node.textContent); });
             var form = document.getElementById("cinepersonaConfigurationForm");
             var mainApiKeyInput = document.getElementById("txtApiKey");
             var reverseSyncInput = document.getElementById("chkReverseSync");
@@ -83,7 +90,7 @@
             function setStatus(message, state) { status.textContent = message || ""; status.setAttribute("data-state", state || ""); }
             function element(tagName, className, text) { var node = document.createElement(tagName); if (className) { node.className = className; } if (text) { node.textContent = text; } return node; }
             function userId(user) { return user && (user.Id || user.id) ? String(user.Id || user.id) : ""; }
-            function userName(user) { return user && (user.Name || user.name) ? String(user.Name || user.name) : "未命名用户"; }
+            function userName(user) { return user && (user.Name || user.name) ? String(user.Name || user.name) : tr("未命名用户", "Unnamed user"); }
             function sameUser(left, right) { return String(left || "").replace(/-/g, "").toLowerCase() === String(right || "").replace(/-/g, "").toLowerCase(); }
             function currentUserId() { return window.ApiClient && typeof ApiClient.getCurrentUserId === "function" ? (ApiClient.getCurrentUserId() || "") : ""; }
             function getUsers() {
@@ -115,13 +122,13 @@
                     if (sameUser(id, selectedId)) { option.selected = true; found = true; }
                     select.appendChild(option);
                 });
-                if (selectedId && !found) { var saved = element("option", "", "已保存用户（" + selectedId + "）"); saved.value = selectedId; saved.selected = true; select.appendChild(saved); }
-                if (!selectedId) { var placeholder = element("option", "", "选择媒体服务器用户"); placeholder.value = ""; placeholder.disabled = true; placeholder.selected = true; select.insertBefore(placeholder, select.firstChild); }
+                if (selectedId && !found) { var saved = element("option", "", tr("已保存用户（", "Saved user (") + selectedId + tr("）", ")")); saved.value = selectedId; saved.selected = true; select.appendChild(saved); }
+                if (!selectedId) { var placeholder = element("option", "", tr("选择媒体服务器用户", "Choose a user")); placeholder.value = ""; placeholder.disabled = true; placeholder.selected = true; select.insertBefore(placeholder, select.firstChild); }
             }
             function renderEmptyState() {
                 var empty = profilesContainer.querySelector(".cinepersonaProfileEmpty");
                 var row = profilesContainer.querySelector(".cinepersonaProfileRow");
-                if (!row && !empty) { profilesContainer.appendChild(element("div", "cinepersonaProfileEmpty", "尚未配置用户。点击“添加用户”开始。")); }
+                if (!row && !empty) { profilesContainer.appendChild(element("div", "cinepersonaProfileEmpty", tr("尚未配置用户。点击“添加用户”开始。", "No other users yet. Use “Add user” to start."))); }
                 if (row && empty) { empty.remove(); }
             }
             function addProfileRow(profile) {
@@ -130,10 +137,10 @@
                 var key = element("input", "cinepersonaProfileKey");
                 var enabledLabel = element("label", "cinepersonaProfileEnabled");
                 var enabled = document.createElement("input");
-                var remove = element("button", "raised button-submit cinepersonaRemoveProfile", "移除");
+                var remove = element("button", "raised button-submit cinepersonaRemoveProfile", tr("移除", "Remove"));
                 select.required = true; addUserOption(select, profile.UserId || profile.userId || "");
-                key.type = "password"; key.autocomplete = "new-password"; key.placeholder = profile.ApiKey ? "已配置，留空保持不变" : "cpk_…"; key.setAttribute("data-existing-key", profile.ApiKey || profile.apiKey || "");
-                enabled.type = "checkbox"; enabled.checked = profile.Enabled !== false && profile.enabled !== false; enabledLabel.appendChild(enabled); enabledLabel.appendChild(document.createTextNode("启用"));
+                key.type = "password"; key.autocomplete = "new-password"; key.placeholder = profile.ApiKey ? tr("已配置，留空保持不变", "Already set; leave empty to keep it") : "cpk_…"; key.setAttribute("data-existing-key", profile.ApiKey || profile.apiKey || "");
+                enabled.type = "checkbox"; enabled.checked = profile.Enabled !== false && profile.enabled !== false; enabledLabel.appendChild(enabled); enabledLabel.appendChild(document.createTextNode(tr("启用", "Enabled")));
                 remove.type = "button"; remove.addEventListener("click", function () { row.remove(); renderEmptyState(); });
                 row.appendChild(select); row.appendChild(key); row.appendChild(enabledLabel); row.appendChild(remove); profilesContainer.appendChild(row); renderEmptyState();
             }
@@ -143,9 +150,9 @@
                 for (var i = 0; i < rows.length; i += 1) {
                     var user = rows[i].querySelector(".cinepersonaProfileUser"); var key = rows[i].querySelector(".cinepersonaProfileKey"); var enabled = rows[i].querySelector("input[type=checkbox]");
                     var id = String(user.value || "").trim(); var apiKey = String(key.value || "").trim() || key.getAttribute("data-existing-key") || "";
-                    if (!id) { throw new Error("请选择每条配置对应的媒体服务器用户。"); }
-                    if (ids[id.toLowerCase()]) { throw new Error("同一个用户不能重复配置。"); }
-                    if (!apiKey) { throw new Error("请填写 API Key。"); }
+                    if (!id) { throw new Error(tr("请选择每条配置对应的媒体服务器用户。", "Choose a user for every row.")); }
+                    if (ids[id.toLowerCase()]) { throw new Error(tr("同一个用户不能重复配置。", "The same user cannot be added twice.")); }
+                    if (!apiKey) { throw new Error(tr("请填写 API Key。", "Enter an API key.")); }
                     ids[id.toLowerCase()] = true; profiles.push({ UserId: id, ApiKey: apiKey, Enabled: !enabled || enabled.checked });
                 }
                 return profiles;
@@ -154,24 +161,24 @@
                 Promise.all([ApiClient.getPluginConfiguration(pluginUniqueId), getUsers()]).then(function (values) {
                     var config = values[0] || {}; mediaUsers = values[1] || [];
                     var profiles = normalizedProfiles(config); var mainUserId = currentUserId() || config.SyncUserId || ""; var mainProfile = findProfile(profiles, mainUserId); var existingKey = mainProfile && (mainProfile.ApiKey || mainProfile.apiKey) ? (mainProfile.ApiKey || mainProfile.apiKey) : (config.ApiKey || "");
-                    mainApiKeyInput.value = ""; mainApiKeyInput.placeholder = existingKey ? "已配置，留空保持不变" : "cpk_…"; mainApiKeyInput.setAttribute("data-existing-key", existingKey); reverseSyncInput.checked = config.ReverseSyncEnabled !== false; mediaLibrarySyncInput.checked = config.MediaLibrarySyncEnabled !== false;
+                    mainApiKeyInput.value = ""; mainApiKeyInput.placeholder = existingKey ? tr("已配置，留空保持不变", "Already set; leave empty to keep it") : "cpk_…"; mainApiKeyInput.setAttribute("data-existing-key", existingKey); reverseSyncInput.checked = config.ReverseSyncEnabled !== false; mediaLibrarySyncInput.checked = config.MediaLibrarySyncEnabled !== false;
                     renderProfiles(profiles.filter(function (profile) { return !mainUserId || !sameUser(profile.UserId || profile.userId, mainUserId); }));
-                }).catch(function (error) { console.error("CinePersona 配置读取失败", error); setStatus("读取配置失败，请刷新后重试。", "error"); });
+                }).catch(function (error) { console.error("CinePersona settings could not be loaded", error); setStatus(tr("读取配置失败，请刷新后重试。", "Could not load the settings. Refresh the page and try again."), "error"); });
             }
             form.addEventListener("submit", function (event) {
-                event.preventDefault(); saveButton.disabled = true; setStatus("正在保存…", "saving");
+                event.preventDefault(); saveButton.disabled = true; setStatus(tr("正在保存…", "Saving…"), "saving");
                 try {
                     var mainKey = String(mainApiKeyInput.value || "").trim() || mainApiKeyInput.getAttribute("data-existing-key") || "";
                     var mainUserId = currentUserId();
-                    if (!mainKey) { throw new Error("请填写主账号 API Key。"); }
-                    if (!mainUserId) { throw new Error("无法识别当前管理员账号，请刷新页面后重试。"); }
+                    if (!mainKey) { throw new Error(tr("请填写主账号 API Key。", "Enter the API key of the main account.")); }
+                    if (!mainUserId) { throw new Error(tr("无法识别当前管理员账号，请刷新页面后重试。", "Could not identify the current administrator. Refresh the page and try again.")); }
                     var profiles = collectProfiles().filter(function (profile) { return !sameUser(profile.UserId, mainUserId); });
                     profiles.push({ UserId: mainUserId, ApiKey: mainKey, Enabled: true });
                     ApiClient.getPluginConfiguration(pluginUniqueId).then(function (config) {
                         config.ApiKey = mainKey; config.SyncUserId = mainUserId; config.ReverseSyncEnabled = reverseSyncInput.checked; config.MediaLibrarySyncEnabled = mediaLibrarySyncInput.checked; config.UserProfiles = profiles;
                         return ApiClient.updatePluginConfiguration(pluginUniqueId, config);
-                    }).then(function (result) { setStatus("已保存，插件会使用新配置。", "success"); Dashboard.processPluginConfigurationUpdateResult(result); }).catch(function (error) { console.error("CinePersona 配置保存失败", error); setStatus(error.message || "保存失败，请稍后重试。", "error"); }).then(function () { saveButton.disabled = false; });
-                } catch (error) { setStatus(error.message || "请检查用户配置。", "error"); saveButton.disabled = false; }
+                    }).then(function (result) { setStatus(tr("已保存，插件会使用新配置。", "Saved. The plugin now uses the new settings."), "success"); Dashboard.processPluginConfigurationUpdateResult(result); }).catch(function (error) { console.error("CinePersona settings could not be saved", error); setStatus(error.message || tr("保存失败，请稍后重试。", "Could not save. Please try again later."), "error"); }).then(function () { saveButton.disabled = false; });
+                } catch (error) { setStatus(error.message || tr("请检查用户配置。", "Check the user settings."), "error"); saveButton.disabled = false; }
             });
             addProfileButton.addEventListener("click", function () { addProfileRow({ UserId: "", ApiKey: "", Enabled: true }); });
             load();

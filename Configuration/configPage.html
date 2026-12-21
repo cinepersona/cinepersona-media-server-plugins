@@ -139,34 +139,34 @@
                 </a>
                 <div>
                     <p class="cinepersonaHeroEyebrow">Media watch sync</p>
-                    <h2 id="cinepersonaHeroTitle" class="cinepersonaHeroTitle">把看过的电影，留在 CinePersona</h2>
-                    <p class="cinepersonaHeroCopy">播放达到 80%，看过状态和星级评分自动同步。</p>
+                    <h2 id="cinepersonaHeroTitle" class="cinepersonaHeroTitle" data-zh="把看过的电影，留在 CinePersona">Keep every film you watch in CinePersona</h2>
+                    <p class="cinepersonaHeroCopy" data-zh="播放达到 80%，看过状态和星级评分自动同步。">Watched status and ratings sync on their own once playback reaches 80%.</p>
                 </div>
             </section>
 
             <form id="cinepersonaConfigurationForm" class="cinepersonaConfigurationForm">
-                <h2 class="cinepersonaSectionTitle">主账号</h2>
+                <h2 class="cinepersonaSectionTitle" data-zh="主账号">Main account</h2>
                 <div class="inputContainer">
                     <label class="inputLabel" for="txtApiKey">CinePersona API Key</label>
                     <input is="emby-input" type="password" id="txtApiKey" name="txtApiKey" autocomplete="new-password" placeholder="cpk_…" />
-                    <div class="fieldDescription"><a href="https://cinepersona.com/settings" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div>
+                    <div class="fieldDescription"><a href="https://cinepersona.com/settings" target="_blank" rel="noopener noreferrer" data-zh="获取 API Key ↗">Get an API key ↗</a></div>
                 </div>
 
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="chkReverseSync" />
-                    <span>启用 CinePersona → Emby 定期同步（每 6 小时）</span>
+                    <span data-zh="启用 CinePersona → Emby 定期同步（每 6 小时）">Sync from CinePersona to Emby every 6 hours</span>
                 </label>
 
                 <label class="checkboxContainer">
                     <input is="emby-checkbox" type="checkbox" id="chkMediaLibrarySync" />
-                    <span>自动同步在库电影清单到 CinePersona（仅上传公开片库 ID 与画质，不上传服务器地址与密钥）</span>
+                    <span data-zh="自动同步在库电影清单到 CinePersona（仅上传公开片库 ID 与画质，不上传服务器地址与密钥）">Share the list of movies in this library with CinePersona (only public movie IDs and video quality, never the server address or keys)</span>
                 </label>
 
-                <h2 class="cinepersonaSectionTitle">其他用户</h2>
+                <h2 class="cinepersonaSectionTitle" data-zh="其他用户">Other users</h2>
                 <div id="cinepersonaProfiles" class="cinepersonaProfiles"></div>
-                <button is="emby-button" type="button" class="button-submit" id="btnAddProfile">添加用户</button>
+                <button is="emby-button" type="button" class="button-submit" id="btnAddProfile" data-zh="添加用户">Add user</button>
 
-                <button is="emby-button" type="submit" class="raised button-submit block" id="btnSave">保存设置</button>
+                <button is="emby-button" type="submit" class="raised button-submit block" id="btnSave" data-zh="保存设置">Save</button>
                 <div id="cinepersonaSaveStatus" class="cinepersonaSaveStatus" role="status" aria-live="polite"></div>
             </form>
         </div>

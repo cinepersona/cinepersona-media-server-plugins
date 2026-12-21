@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[CinePersona](https://cinepersona.com) 官方媒体服务器同步插件集合：电影与剧集播放完成度达到 80% 后，自动将观影记录与播放进度同步到 CinePersona；支持双向同步、设备码一键授权绑定以及网页端内嵌评分与短评弹窗。
+[CinePersona](https://cinepersona.com) 官方媒体服务器同步插件集合：电影与剧集播放完成度达到 80% 后，自动将观影记录与播放进度同步到 CinePersona；支持双向同步、设备码一键授权绑定以及网页端内嵌评分与短评弹窗。界面跟随媒体服务器网页的语言，显示中文或英文。
 
 ## 实机截图
 

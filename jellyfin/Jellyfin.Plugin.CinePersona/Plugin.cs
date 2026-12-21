@@ -41,7 +41,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override string Name => "CinePersona";
 
-    public override string Description => "自动同步 Jellyfin 观影记录到 CinePersona";
+    public override string Description => "Syncs watched movies, TV episode progress and ratings between Jellyfin and CinePersona";
 
     public override Guid Id => Guid.Parse("f62e8471-469b-43d8-b57f-f4a4d7d10002");
 

@@ -1,7 +1,7 @@
 ---
 name: "CinePersona"
 guid: "f62e8471-469b-43d8-b57f-f4a4d7d10002"
-version: "1.2.3.0"
+version: "1.2.4.0"
 targetAbi: "10.10.0.0"
 framework: "net8.0"
 overview: "Automatically sync Jellyfin watched movies, TV episode progress, and personal ratings with CinePersona."
@@ -15,5 +15,5 @@ owner: "CinePersona"
 artifacts:
 - "Jellyfin.Plugin.CinePersona.dll"
 changelog: >
-  Fix history and media library sync on Jellyfin 10.11 and later (separate net9.0 build, 1.2.3.1),
-  and syncing for accounts whose API key was entered on the settings page.
+  Settings, pairing and rating dialogs are now in English, or in Chinese when the server's
+  web interface is shown in Chinese.

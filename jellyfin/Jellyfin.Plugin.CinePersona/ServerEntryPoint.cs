@@ -546,7 +546,7 @@ public sealed class ServerEntryPoint : IHostedService
                 var positionTicks = runtimeTicks > 0
                     ? runtimeTicks
                     : e.UserData.PlaybackPositionTicks;
-                await SyncMovieAsync(movie, positionTicks, "手动标记看过", null, e.UserId.ToString()).ConfigureAwait(false);
+                await SyncMovieAsync(movie, positionTicks, "marked watched", null, e.UserId.ToString()).ConfigureAwait(false);
             }
             catch (Exception exception)
             {
@@ -560,7 +560,7 @@ public sealed class ServerEntryPoint : IHostedService
                 await SyncMovieAsync(
                     movie,
                     movie.RunTimeTicks ?? 0,
-                    "Jellyfin 星级评价",
+                    "Jellyfin rating",
                     e.UserData.Rating,
                     e.UserId.ToString()).ConfigureAwait(false);
             }
@@ -584,7 +584,7 @@ public sealed class ServerEntryPoint : IHostedService
             return;
         }
 
-        await SyncMovieAsync(movie, e.PlaybackPositionTicks ?? 0, "播放停止", null, userId).ConfigureAwait(false);
+        await SyncMovieAsync(movie, e.PlaybackPositionTicks ?? 0, "playback stopped", null, userId).ConfigureAwait(false);
     }
 
     private async Task SyncMovieAsync(Movie movie, long positionTicks, string trigger, double? rating, string userId)
