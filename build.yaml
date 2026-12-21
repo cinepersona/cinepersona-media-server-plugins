@@ -15,5 +15,4 @@ owner: "CinePersona"
 artifacts:
 - "Jellyfin.Plugin.CinePersona.dll"
 changelog: >
-  Settings, pairing and rating dialogs are now in English, or in Chinese when the server's
-  web interface is shown in Chinese.
+  Fix the Jellyfin settings page, which could not load or save. Settings, pairing and rating dialogs are now in English, or in Chinese when the server's web interface is shown in Chinese.
