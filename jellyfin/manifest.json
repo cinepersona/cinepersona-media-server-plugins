@@ -8,6 +8,22 @@
   "imageUrl": "https://raw.githubusercontent.com/cinepersona/cinepersona-media-server-plugins/main/assets/cinepersona-icon.png",
   "versions": [
     {
+      "version": "1.2.4.1",
+      "changelog": "Fix the Jellyfin settings page, which could not load or save. Settings, pairing and rating dialogs are now in English, or in Chinese when the server's web interface is shown in Chinese.",
+      "targetAbi": "10.11.0.0",
+      "sourceUrl": "https://github.com/cinepersona/cinepersona-media-server-plugins/releases/download/v1.2.4/cinepersona-jellyfin-1.2.4.1.zip",
+      "checksum": "01bb5e9f7edf0eae478710fc5f78f828",
+      "timestamp": "2026-12-21T18:01:49Z"
+    },
+    {
+      "version": "1.2.4.0",
+      "changelog": "Fix the Jellyfin settings page, which could not load or save. Settings, pairing and rating dialogs are now in English, or in Chinese when the server's web interface is shown in Chinese.",
+      "targetAbi": "10.10.0.0",
+      "sourceUrl": "https://github.com/cinepersona/cinepersona-media-server-plugins/releases/download/v1.2.4/cinepersona-jellyfin-1.2.4.0.zip",
+      "checksum": "32cf7597f63010a210f0f8e9f25fb3de",
+      "timestamp": "2026-12-21T18:01:49Z"
+    },
+    {
       "version": "1.2.3.1",
       "changelog": "Fix history and media library sync on Jellyfin 10.11 and later, and syncing for accounts whose API key was entered on the settings page.",
       "targetAbi": "10.11.0.0",
